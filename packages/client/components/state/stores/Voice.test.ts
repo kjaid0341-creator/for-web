@@ -46,3 +46,22 @@ describe("Voice store: push to talk", () => {
     ).toBe(200);
   });
 });
+
+describe("Voice store: per-user and screen share volumes", () => {
+  test("defaults to 1.0 when unset and preserves 0", () => {
+    const data = {
+      userVolumes: { u0: 0, uHalf: 0.5 },
+      screenShareVolumes: { s0: 0, sHalf: 0.4 },
+    };
+    const store = new Voice({} as State);
+    (store as unknown as { get: () => unknown }).get = () => data;
+
+    expect(store.getUserVolume("missing")).toBe(1.0);
+    expect(store.getUserVolume("u0")).toBe(0);
+    expect(store.getUserVolume("uHalf")).toBe(0.5);
+
+    expect(store.getScreenShareVolume("missing")).toBe(1.0);
+    expect(store.getScreenShareVolume("s0")).toBe(0);
+    expect(store.getScreenShareVolume("sHalf")).toBe(0.4);
+  });
+});
